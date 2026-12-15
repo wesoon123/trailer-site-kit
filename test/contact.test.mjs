@@ -69,3 +69,10 @@ test('contact form skill ships and never contains a webhook literal', () => {
   assert.ok(!/go\.glideapps\.com\/api\/container/.test(skill));
   assert.match(skill, /vercel env add/);
 });
+
+test('design asks for a larger emergency call bar and band, gated on 24/7', () => {
+  const design = readFileSync(join(KIT_ROOT, 'kit/DESIGN.md'), 'utf8');
+  assert.match(design, /Emergency call bar and call band/);
+  assert.match(design, /Need a trailer now\? Call 24\/7/);
+  assert.match(design, /only when Part A "Phone answered 24\/7" is yes/);
+});
