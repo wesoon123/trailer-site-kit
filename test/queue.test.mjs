@@ -45,3 +45,9 @@ test('ranker orders states by weighted, de-duplicated, dated demand', () => {
   const camp = execFileSync('node', [rank, 'mancamp', '5', f], { encoding: 'utf8' });
   assert.match(camp, /1\. WY .*Natrium/);
 });
+
+test('build-service-areas checks prices before ranking', () => {
+  const cmd = readFileSync(join(KIT_ROOT, 'kit/commands/build-service-areas.md'), 'utf8');
+  assert.ok(cmd.indexOf('Check prices first') > 0 && cmd.indexOf('Check prices first') < cmd.indexOf('1. Rank.'));
+  assert.match(cmd, /\/price-trailer/);
+});
