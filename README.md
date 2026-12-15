@@ -78,6 +78,10 @@ The default phone is +1 (800) 443-5212 and the 24/7 label is on by default. The 
 
 ## USA map: focus states
 
+## Trailer focus is automatic
+
+You don't type the keyword split. The generator reads the domain (then the brand) for a trailer word: `restroom...` is Restroom, `...kitchen...` is Mobile Kitchen, `...cooler...` is Refrigerated, `lavatory` counts as Restroom. That category gets 70%. The other 30% goes to its family, nearest first: kitchen, dishwashing and refrigeration are one family; shower, restroom, combination, laundry, sleeper and man camp are the other, with shower, restroom and combination kept together. If the name has no trailer word, it defaults to Mobile Kitchen and says so in `site-inputs.md` under `Focus source:`. Type `primary` or `secondary` only to override.
+
 The generator asks which states to focus on (up to 6, default: the home state). On the `/service-area/` USA map only those states are highlighted, each in its Census division color; every other state stays gray. Region pills (West, Midwest, South, Northeast) and Featured pills (the focus states) filter the map. The layout is in `kit/DESIGN.md` section 6, and the data is `src/data/us-states.json` (each state has `region`, `division` and `focus`).
 
 ## Second brain (optional)

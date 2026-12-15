@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { KIT_ROOT } from './helpers.mjs';
+import { KIT_ROOT, createSite } from './helpers.mjs';
 
 const script = join(KIT_ROOT, 'kit/skills/state-trailer-service-area-builder/scripts/queue.mjs');
 
@@ -50,4 +50,18 @@ test('build-service-areas checks prices before ranking', () => {
   const cmd = readFileSync(join(KIT_ROOT, 'kit/commands/build-service-areas.md'), 'utf8');
   assert.ok(cmd.indexOf('Check prices first') > 0 && cmd.indexOf('Check prices first') < cmd.indexOf('1. Rank.'));
   assert.match(cmd, /\/price-trailer/);
+});
+
+test('trailer focus is read from the domain, with the same family as the secondary', () => {
+  const pick = (domain, extra = {}) => {
+    const site = createSite({ domain, primary: undefined, ...extra });
+    const m = site.read('site-inputs.md');
+    return [m.match(/Primary rental service:\s+.*\(#(\d)\)/)[1], m.match(/Secondary rental service:\s+.*\(#(\d)\)/)[1]];
+  };
+  assert.deepEqual(pick('restroomtrailers.com'), ['6', '4']);
+  assert.deepEqual(pick('kitchentrailerrentals.net'), ['1', '3']);
+  assert.deepEqual(pick('showerrestroomcombo.com'), ['4', '5']);
+  assert.deepEqual(pick('walkincoolerrental.com'), ['3', '1']);
+  assert.deepEqual(pick('advtrailerrentals.com'), ['1', '3']);
+  assert.deepEqual(pick('restroomtrailers.com', { primary: 7 }), ['7', '9']);
 });

@@ -67,6 +67,39 @@ function parseFocus(value) {
   return [...new Map(found.map((s) => [s[0], s])).values()];
 }
 
+// Which Super 9 category a domain or brand name is about, read from its keywords. First match wins; combination goes first.
+const FOCUS_RULES = [
+  [/showerrestroom|restroomshower|showerandrestroom|showercombo|combination|bathroomshower|showerbathroom/, 4],
+  [/dishwash|warewash|dishmachine|dishtrailer|dish/, 2],
+  [/refrigerat|cooler|freezer|reefer|coldstorage|walkin/, 3],
+  [/kitchen|catering/, 1],
+  [/laundry|laundromat|washer/, 7],
+  [/sleeper|bunkhouse|bunkbed|bunk|dormitory/, 8],
+  [/mancamp|basecamp|workforcehousing|workcamp|camp/, 9],
+  [/restroom|bathroom|toilet|lavatory|portapotty|portaloo|latrine|sanitation|handwash/, 6],
+  [/shower/, 5],
+];
+// For each category, the categories of the same family that fill the other 30%, nearest first
+// (Kitchen family 1-3; Remote man camp family 4-9, with shower, restroom and combination kept next to each other).
+const COMPANIONS = {
+  1: [3, 2], 2: [1, 3], 3: [1, 2],
+  4: [5, 6, 9, 7, 8], 5: [4, 6, 9, 7, 8], 6: [4, 5, 9, 7, 8],
+  7: [9, 5, 4, 8, 6], 8: [9, 5, 7, 4, 6], 9: [8, 5, 7, 4, 6],
+};
+const DEFAULT_FOCUS = 1;
+
+function inferFocus(domain, brand) {
+  const hostOf = (d) => String(d || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].replace(/\.[a-z.]+$/, '');
+  for (const text of [hostOf(domain), String(brand || '').toLowerCase()]) {
+    const compact = text.replace(/[^a-z0-9]/g, '');
+    for (const [pattern, n] of FOCUS_RULES) {
+      const hit = pattern.exec(compact);
+      if (hit) return { primary: n, secondary: COMPANIONS[n][0], reason: `"${hit[0]}" in "${text}"` };
+    }
+  }
+  return { primary: DEFAULT_FOCUS, secondary: COMPANIONS[DEFAULT_FOCUS][0], reason: 'no trailer keyword in the domain or brand; default' };
+}
+
 const FILL = '[FILL IN]';
 
 const USAGE = `new-trailer-site ${PKG.version}
@@ -173,14 +206,13 @@ const FIELDS = [
   { key: 'formEndpoint', label: 'Quote form endpoint URL (blank = no form, call-first only)' },
   {
     key: 'primary',
-    label: 'Primary service, Super 9 number',
-    required: true,
-    check: (v) => Boolean(superNumber(v)) || 'Type a number from 1 to 9.',
+    label: 'Primary service, Super 9 number (blank = read it from the domain name)',
+    check: (v) => v === '' || Boolean(superNumber(v)) || 'Type a number from 1 to 9, or leave blank.',
   },
   {
     key: 'secondary',
-    label: 'Secondary service, Super 9 number (blank for none)',
-    check: (v) => v === '' || Boolean(superNumber(v)) || 'Type a number from 1 to 9, or leave blank.',
+    label: 'Secondary service, Super 9 number (blank = chosen from the same family; none = no secondary)',
+    check: (v) => v === '' || v === 'none' || Boolean(superNumber(v)) || 'Type a number from 1 to 9, none, or leave blank.',
   },
   { key: 'split', label: 'Keyword split primary / secondary / other', def: () => '70 / 15 / 15' },
   { key: 'units', label: 'Units you rent and where (blank to fill in later)' },
@@ -232,6 +264,17 @@ function normalize(raw) {
     if (f.key === 'stateOrder' && !findState(a.homeState)) continue;
     a[f.key] = f.def(a);
   }
+  a.focusNote = '';
+  if (!superNumber(a.primary)) {
+    const f = inferFocus(a.domain, a.brand);
+    a.primary = String(f.primary);
+    if (!a.secondary) a.secondary = String(f.secondary);
+    a.focusNote = `read from the name: ${f.reason}. Primary #${f.primary} gets 70%, the same family fills the other 30%. Change the two lines above to override.`;
+  } else if (!a.secondary) {
+    a.secondary = String(COMPANIONS[superNumber(a.primary)][0]);
+    a.focusNote = `primary given; secondary #${a.secondary} chosen from the same family. Change it to override.`;
+  }
+  if (a.secondary === 'none') a.secondary = '';
   if (a.domain && !/^https?:\/\//i.test(a.domain)) a.domain = `https://${a.domain}`;
   if (a.previewUrl && !/^https?:\/\//i.test(a.previewUrl)) a.previewUrl = `https://${a.previewUrl}`;
   return a;
@@ -315,6 +358,7 @@ function siteInputsMarkdown(a) {
     ['Form endpoint:', or(a.formEndpoint, 'none (no form; call-first)')],
     ['Primary rental service:', service(a.primary)],
     ['Secondary rental service:', service(a.secondary)],
+    ['Focus source:', a.focusNote || 'typed in by the team'],
     ['Keyword split:', a.split],
     ['Units we rent and where:', or(a.units, `${FILL}: units confirmed per category, and the states they serve`)],
     ['Extra rates:', or(a.extraRates, 'none')],
