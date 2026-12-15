@@ -119,3 +119,14 @@ Requires Node 18.17 or newer and git.
 ## Contact form secrets
 
 The floating contact form posts to the site's own `/api/inquiry`, which forwards to your Glide webhook. Export `GLIDE_WEBHOOK_URL` and `GLIDE_WEBHOOK_TOKEN` in your shell before `new-trailer-site create`; they are written only to the site's git-ignored `.env.local` and `.env.example` holds names only. The agent then sets both in Vercel (Production, Preview, Development) when it deploys. Never paste the token into this repo, `site-inputs.md` or a chat that gets committed.
+
+## Updating equipment photos
+
+Photos stay on your PC and ship inside each site (`public/equipment/<unit>/`); no cloud storage is needed. Put the unit folders in one folder, with a `Layout` subfolder for the layout drawings, then run the converter from this repo on that PC:
+
+```
+npm install
+node scripts/build-equipment-assets.mjs "C:\Users\dev01\Downloads\Equipments-20261130T192320Z-1-001\Equipments"
+```
+
+(Or set `EQUIPMENT_PHOTOS_DIR` to that folder and run it without an argument.) For each unit it writes the pictures as WebP plus `gallery.json`, the display order: the **featured** picture first (name that file with `featured` in it, for example `featured-exterior-with-inset.png`), the other photos next, layouts last. A layout file is matched to a unit when its name contains the unit's folder slug (for example `20ft-shower-container-5-stalls-layout.png`); anything else can be mapped in `scripts/layout-map.json` as `{ "file name": "unit-slug" }`. The converter then prints the units without a featured picture, units with fewer than 4 pictures, and layout files it could not match. Run `new-trailer-site sync` afterwards so existing sites get the new pictures.

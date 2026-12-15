@@ -61,3 +61,33 @@ test('nested ramp photos and distinct "(1)" photos are kept', () => {
   const cmd = readdirSync(join(assetsDir, 'command-center'));
   assert.ok(cmd.includes('mobile-command-center-trailer-exterior-2.webp'), 'exterior (1) dropped');
 });
+
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import sharp from 'sharp';
+
+test('converter puts the featured photo first and layouts last, and reports gaps', async () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'photos-'));
+  const unit = join(tmp, 'src', '20ft Shower Container (5 Stalls)');
+  mkdirSync(unit, { recursive: true });
+  mkdirSync(join(tmp, 'src', 'Layout'), { recursive: true });
+  const png = (c) => sharp({ create: { width: 40, height: 30, channels: 3, background: c } }).png().toBuffer();
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(join(unit, 'a-exterior.png'), await png('#f00'));
+  writeFileSync(join(unit, 'b-interior.png'), await png('#0f0'));
+  writeFileSync(join(unit, 'z-featured-hero.png'), await png('#00f'));
+  writeFileSync(join(tmp, 'src', 'Layout', '20ft-shower-container-5-stalls-plan.png'), await png('#ff0'));
+  writeFileSync(join(tmp, 'src', 'Layout', 'unknown-trailer-plan.png'), await png('#0ff'));
+  const out = join(tmp, 'out');
+  const log = execFileSync(process.execPath, [join(KIT_ROOT, 'scripts/build-equipment-assets.mjs'), join(tmp, 'src')], {
+    env: { ...process.env, EQUIPMENT_OUT: out }, encoding: 'utf8',
+  });
+  const m = JSON.parse(readFileSync(join(out, '20ft-shower-container-5-stalls', 'gallery.json'), 'utf8'));
+  assert.equal(m.images[0], 'z-featured-hero.webp');
+  assert.equal(m.featured, 'z-featured-hero.webp');
+  assert.match(m.images.at(-1), /^layout-/);
+  assert.equal(m.layouts.length, 1);
+  assert.match(log, /fewer than 4 pictures: 20ft-shower-container-5-stalls \(5\)|fewer than 4 pictures: none/);
+  assert.match(log, /not matched to a unit[^\n]*unknown-trailer-plan/);
+});
