@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { KIT_ROOT, createSite } from './helpers.mjs';
 
@@ -35,4 +36,36 @@ test('master prompt and design explain the endpoint rule', () => {
   assert.match(prompt, /^Form endpoint:/m);
   assert.ok(prompt.includes('no form renders without a Form endpoint'));
   assert.ok(design.includes('no form renders without a Form endpoint'));
+});
+
+test('glide secrets go to git-ignored .env.local only, never into tracked files', () => {
+  const url = 'https://glide.example/hook/abc123';
+  const token = 'tok-SECRET-xyz-987';
+  process.env.GLIDE_WEBHOOK_URL = url;
+  process.env.GLIDE_WEBHOOK_TOKEN = token;
+  let site;
+  try { site = createSite(); } finally { delete process.env.GLIDE_WEBHOOK_URL; delete process.env.GLIDE_WEBHOOK_TOKEN; }
+  assert.ok(site.read('.env.local').includes(token));
+  assert.ok(/^\.env\.local$/m.test(site.read('.gitignore')));
+  assert.ok(!site.read('.env.example').includes(token));
+  assert.match(site.read('.env.example'), /GLIDE_WEBHOOK_TOKEN=\n/);
+  assert.match(site.read('site-inputs.md'), /Form endpoint:\s+\/api\/inquiry/);
+  for (const f of ['site-inputs.md', 'AGENTS.md', 'NEW-SITE-PROMPT.md', 'DESIGN.md']) {
+    assert.ok(!site.read(f).includes(token) && !site.read(f).includes(url), f);
+  }
+  const tracked = execFileSync('git', ['ls-files'], { cwd: site.dir, encoding: 'utf8' });
+  assert.ok(!tracked.includes('.env.local'));
+});
+
+test('without glide variables there is no .env.local and the form stays call-first', () => {
+  const site = createSite();
+  assert.ok(!site.exists('.env.local'));
+  assert.match(site.read('site-inputs.md'), /Form endpoint:\s+none/);
+});
+
+test('contact form skill ships and never contains a webhook literal', () => {
+  const skill = readFileSync(join(KIT_ROOT, 'kit/skills/state-trailer-contact-form-builder/SKILL.md'), 'utf8');
+  assert.match(skill, /GLIDE_WEBHOOK_TOKEN/);
+  assert.ok(!/go\.glideapps\.com\/api\/container/.test(skill));
+  assert.match(skill, /vercel env add/);
 });

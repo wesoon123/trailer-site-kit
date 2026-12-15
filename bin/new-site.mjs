@@ -355,7 +355,7 @@ function siteInputsMarkdown(a) {
     ['Phone:', or(a.phone)],
     ['Phone answered 24/7:', a.hours247 || 'yes'],
     ['Email:', or(a.email)],
-    ['Form endpoint:', or(a.formEndpoint, 'none (no form; call-first)')],
+    ['Form endpoint:', or(a.formEndpoint, hasGlide() ? '/api/inquiry (server route; secrets in env vars GLIDE_WEBHOOK_URL and GLIDE_WEBHOOK_TOKEN)' : 'none (no form; call-first)')],
     ['Primary rental service:', service(a.primary)],
     ['Secondary rental service:', service(a.secondary)],
     ['Focus source:', a.focusNote || 'typed in by the team'],
@@ -446,6 +446,10 @@ function stateManifestSkeleton(a) {
   };
 }
 
+function hasGlide() {
+  return Boolean(process.env.GLIDE_WEBHOOK_URL && process.env.GLIDE_WEBHOOK_TOKEN);
+}
+
 const AGENT_BLOCK = `<!-- BEGIN:trailer-site-kit -->
 ## Trailer rental site rules (trailer-site-kit)
 
@@ -462,6 +466,7 @@ Build pages only with the skills in \`.agents/skills/\`:
 - Rental calculator page and floating estimate modal: \`state-trailer-calculator-builder\`. Prices come only from the price list, never hardcoded.
 - Pricing page and price refresh (\`/price-trailer\`): \`state-trailer-pricing-builder\`. Only the published sheet tabs, never internal figures.
 - Man camp service tabs (only when the primary service is #9 Remote Man Camp / Basecamp): \`state-trailer-basecamp-tabs-builder\`. Three separate tabs, quote buttons, no unconfirmed prices.
+- Floating contact form and \`/api/inquiry\`: \`state-trailer-contact-form-builder\`. Webhook URL and token only in env vars \`GLIDE_WEBHOOK_URL\` and \`GLIDE_WEBHOOK_TOKEN\`, also set in Vercel when deploying. Never in the repo.
 - Free directory listings and the \`/directories-trailer-kit\` command: \`state-trailer-directories-builder\`. It reads and plans; the team submits each listing.
 
 Navigation on every page: Home | Equipment | Pricing | Service Area | Use cases | About Us | Contact Us.
@@ -625,6 +630,20 @@ async function create(target, flags) {
   }
   if (await writeIfMissing(join(dir, 'src/data/research/README.md'), '# Research logs\n\nOne file per location page: `[state]/[city]/[place].md`, one line per fact: fact, category, source URL, publication date, access date. "None found" is a valid entry; invented facts are not.\n', force)) {
     written.push('src/data/research/README.md');
+  }
+
+  // contact form secrets: names only in .env.example; real values only in git-ignored .env.local
+  if (await writeIfMissing(join(dir, '.env.example'), 'GLIDE_WEBHOOK_URL=\nGLIDE_WEBHOOK_TOKEN=\n', false)) {
+    written.push('.env.example (names only, no values)');
+  }
+  const gi = join(dir, '.gitignore');
+  const giText = existsSync(gi) ? await readFile(gi, 'utf8') : '';
+  if (!/^\.env\*?\.local\s*$|^\.env\*\s*$/m.test(giText)) {
+    await writeFile(gi, `${giText}${giText && !giText.endsWith('\n') ? '\n' : ''}.env.local\n.env*.local\n`);
+    written.push('.gitignore (.env.local ignored)');
+  }
+  if (hasGlide() && (await writeIfMissing(join(dir, '.env.local'), `GLIDE_WEBHOOK_URL=${process.env.GLIDE_WEBHOOK_URL}\nGLIDE_WEBHOOK_TOKEN=${process.env.GLIDE_WEBHOOK_TOKEN}\n`, false))) {
+    written.push('.env.local (from your shell variables; git-ignored, never commit)');
   }
 
   // git: start a repo and make the first commit unless the folder is already inside one

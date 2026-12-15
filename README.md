@@ -38,6 +38,7 @@ temp123-prompt/
 │   ├── state-trailer-service-area-builder/
 │   ├── state-trailer-calculator-builder/
 │   ├── state-trailer-pricing-builder/
+│   ├── state-trailer-contact-form-builder/    floating form, /api/inquiry, Vercel env vars
 │   └── state-trailer-basecamp-tabs-builder/   only used when the primary service is #9 man camp
 ├── .claude/commands/
 │   └── price-trailer.md      the /price-trailer command
@@ -114,3 +115,7 @@ kit/
 - **Version:** bump `version` in `package.json` when you change the kit, so commits show which kit a site started from.
 
 Requires Node 18.17 or newer and git.
+
+## Contact form secrets
+
+The floating contact form posts to the site's own `/api/inquiry`, which forwards to your Glide webhook. Export `GLIDE_WEBHOOK_URL` and `GLIDE_WEBHOOK_TOKEN` in your shell before `new-trailer-site create`; they are written only to the site's git-ignored `.env.local` and `.env.example` holds names only. The agent then sets both in Vercel (Production, Preview, Development) when it deploys. Never paste the token into this repo, `site-inputs.md` or a chat that gets committed.
