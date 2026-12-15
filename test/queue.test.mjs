@@ -1,0 +1,47 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { KIT_ROOT } from './helpers.mjs';
+
+const script = join(KIT_ROOT, 'kit/skills/state-trailer-service-area-builder/scripts/queue.mjs');
+
+test('queue skips places of 50,000 or more and places already handled', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'queue-'));
+  const run = (...args) => execFileSync('node', [script, ...args], { cwd, encoding: 'utf8' });
+  run('init', 'wyoming');
+  run('init', 'wyoming');
+  const all = JSON.parse(readFileSync(join(cwd, 'src/data/service-areas/wyoming.json'), 'utf8')).places;
+  assert.equal(all.length, 99);
+  let open = JSON.parse(run('next', 'wyoming', '200'));
+  assert.equal(open.length, 97);
+  run('mark', 'wyoming', open[0].slug, 'skipped');
+  open = JSON.parse(run('next', 'wyoming', '200'));
+  assert.equal(open.length, 96);
+});
+
+test('ranker orders states by weighted, de-duplicated, dated demand', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'rank-'));
+  const iso = (y) => `${new Date().getFullYear() - y}-06-01T00:00:00.000Z`;
+  const data = {
+    declarations: [
+      { state: 'FL', incidentType: 'Hurricane', disasterNumber: 1, declarationDate: iso(1) },
+      { state: 'FL', incidentType: 'Hurricane', disasterNumber: 1, declarationDate: iso(1) },
+      { state: 'IA', incidentType: 'Tornado', disasterNumber: 2, declarationDate: iso(5) },
+      { state: 'TX', incidentType: 'Hurricane', disasterNumber: 3, declarationDate: iso(15) },
+      { state: 'WY', incidentType: 'Biological', disasterNumber: 4, declarationDate: iso(1) },
+    ],
+    projects: [{ state: 'WY', name: 'Natrium', workers: 1600 }],
+  };
+  const f = join(cwd, 'd.json');
+  writeFileSync(f, JSON.stringify(data));
+  const rank = join(KIT_ROOT, 'kit/skills/state-trailer-service-area-builder/scripts/rank-states.mjs');
+  const kitchen = execFileSync('node', [rank, 'kitchen', '5', f], { encoding: 'utf8' });
+  assert.match(kitchen, /1\. FL .*6: 1 Hurricane/s);
+  assert.match(kitchen, /2\. (IA|WY)/);
+  assert.ok(!kitchen.includes('TX'));
+  const camp = execFileSync('node', [rank, 'mancamp', '5', f], { encoding: 'utf8' });
+  assert.match(camp, /1\. WY .*Natrium/);
+});

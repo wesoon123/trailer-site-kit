@@ -478,6 +478,15 @@ async function copyCommandsAndAssets(dir) {
       written.push(`.claude/commands/${f}`);
     }
   }
+  const agents = join(KIT, 'agents');
+  if (existsSync(agents)) {
+    const target = join(dir, '.claude', 'agents');
+    await mkdir(target, { recursive: true });
+    for (const f of await readdir(agents)) {
+      await cp(join(agents, f), join(target, f));
+      written.push(`.claude/agents/${f}`);
+    }
+  }
   const assets = join(KIT, 'assets', 'equipment');
   if (existsSync(assets)) {
     await mkdir(join(dir, 'public'), { recursive: true });
