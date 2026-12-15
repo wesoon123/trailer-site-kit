@@ -37,7 +37,9 @@ temp123-prompt/
 │   ├── state-trailer-equipment-pages-builder/
 │   ├── state-trailer-service-area-builder/
 │   ├── state-trailer-calculator-builder/
-│   └── state-trailer-pricing-builder/
+│   ├── state-trailer-pricing-builder/
+│   ├── state-trailer-contact-form-builder/    floating form, /api/inquiry, Vercel env vars
+│   └── state-trailer-basecamp-tabs-builder/   only used when the primary service is #9 man camp
 ├── .claude/commands/
 │   └── price-trailer.md      the /price-trailer command
 ├── public/equipment/         the team's equipment photos, one folder per unit (WebP)
@@ -78,6 +80,10 @@ The default phone is +1 (800) 443-5212 and the 24/7 label is on by default. The 
 
 ## USA map: focus states
 
+## Trailer focus is automatic
+
+You don't type the keyword split. The generator reads the domain (then the brand) for a trailer word: `restroom...` is Restroom, `...kitchen...` is Mobile Kitchen, `...cooler...` is Refrigerated, `lavatory` counts as Restroom. That category gets 70%. The other 30% goes to its family, nearest first: kitchen, dishwashing and refrigeration are one family; shower, restroom, combination, laundry, sleeper and man camp are the other, with shower, restroom and combination kept together. If the name has no trailer word, it defaults to Mobile Kitchen and says so in `site-inputs.md` under `Focus source:`. Type `primary` or `secondary` only to override.
+
 The generator asks which states to focus on (up to 6, default: the home state). On the `/service-area/` USA map only those states are highlighted, each in its Census division color; every other state stays gray. Region pills (West, Midwest, South, Northeast) and Featured pills (the focus states) filter the map. The layout is in `kit/DESIGN.md` section 6, and the data is `src/data/us-states.json` (each state has `region`, `division` and `focus`).
 
 ## Second brain (optional)
@@ -109,3 +115,18 @@ kit/
 - **Version:** bump `version` in `package.json` when you change the kit, so commits show which kit a site started from.
 
 Requires Node 18.17 or newer and git.
+
+## Contact form secrets
+
+The floating contact form posts to the site's own `/api/inquiry`, which forwards to your Glide webhook. Export `GLIDE_WEBHOOK_URL` and `GLIDE_WEBHOOK_TOKEN` in your shell before `new-trailer-site create`; they are written only to the site's git-ignored `.env.local` and `.env.example` holds names only. The agent then sets both in Vercel (Production, Preview, Development) when it deploys. Never paste the token into this repo, `site-inputs.md` or a chat that gets committed.
+
+## Updating equipment photos
+
+Photos stay on your PC and ship inside each site (`public/equipment/<unit>/`); no cloud storage is needed. Put the unit folders in one folder, with a `Layout` subfolder for the layout drawings, then run the converter from this repo on that PC:
+
+```
+npm install
+node scripts/build-equipment-assets.mjs "C:\Users\dev01\Downloads\Equipments-20261130T192320Z-1-001\Equipments"
+```
+
+(Or set `EQUIPMENT_PHOTOS_DIR` to that folder and run it without an argument.) For each unit it writes the pictures as WebP plus `gallery.json`, the display order: the **featured** picture first (name that file with `featured` in it, for example `featured-exterior-with-inset.png`), the other photos next, layouts last. A layout file is matched to a unit when its name contains the unit's folder slug (for example `20ft-shower-container-5-stalls-layout.png`); anything else can be mapped in `scripts/layout-map.json` as `{ "file name": "unit-slug" }`. The converter then prints the units without a featured picture, units with fewer than 4 pictures, and layout files it could not match. Run `new-trailer-site sync` afterwards so existing sites get the new pictures.

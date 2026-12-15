@@ -273,3 +273,6 @@ A successful build alone is not completion.
 - Realistic worker time estimate and next batch plan
 
 **Final principle:** Write like a knowledgeable American rental business that knows each place. Every state on the map tells its own story, every place mention carries a real local fact or a real buyer need, every price matches the directory, and every page helps a facility manager in that place decide and request equipment. No generic AI SEO filler and no place-name swaps.
+
+## Google Business Profile on place pages
+The owner lists real profiles in `src/data/gbp.json` (state, place, name, `mapsUrl`, optional `embedUrl`, `addressPublic`, `verifiedByOwner`). A place page gets a "Find us on Google" section only when its state and place match an entry with `verifiedByOwner: true`: link to the profile, embed the map only from an `embedUrl`, show the address only when `addressPublic` is true. Never add ratings, review counts or review quotes, never guess or search for a profile, and never leave a placeholder where none exists. Add the profile URL to the page's LocalBusiness `sameAs` and keep name, phone and address identical to the profile. `check-page.mjs` enforces all of this.

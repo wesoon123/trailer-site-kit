@@ -84,7 +84,7 @@ Second brain vault:          [PATH OR REPO URL, or none]
 - Moved routes get permanent redirects in `next.config`.
 - Images: `next/image` with width, height, and descriptive alt text.
 - Fonts: Poppins and Inter through `next/font/google`.
-- Forms: use a verified, approved submission destination with real validation and an end-to-end submission test. A static export cannot run a Next.js route handler or server action; use an approved external form endpoint or a separately supported backend. When neither exists, show a call-first inquiry checklist and request the missing destination. Never pretend a form works. Rule: no form renders without a Form endpoint in `site-inputs.md`; with the line blank or `none`, the quote drawer and the Contact Us form show the call-first prompt and the phone link instead.
+- Forms: the contact form is the floating panel from `state-trailer-contact-form-builder`, posting to `/api/inquiry`. Secrets (`GLIDE_WEBHOOK_URL`, `GLIDE_WEBHOOK_TOKEN`) go only in env vars, set in Vercel for Production, Preview and Development whenever the repo is created and deployed; never commit them or put them in `site-inputs.md`. Otherwise: use a verified, approved submission destination with real validation and an end-to-end submission test. A static export cannot run a Next.js route handler or server action; use an approved external form endpoint or a separately supported backend. When neither exists, show a call-first inquiry checklist and request the missing destination. Never pretend a form works. Rule: no form renders without a Form endpoint in `site-inputs.md`; with the line blank or `none`, the quote drawer and the Contact Us form show the call-first prompt and the phone link instead.
 - Client components (`'use client'`) only for the menu, maps, form, and carousel.
 - Done means `next build`, `tsc --noEmit`, and lint all pass with no errors and no `any` types.
 
@@ -318,7 +318,7 @@ Only the menu, maps, forms, sticky contact, and carousel are client components. 
 | State pages | `/service-area/[state]/` | 51 on national sites (50 states + DC); 1 on state sites | `state-trailer-service-area-builder` |
 | Hub cities | `/service-area/[state]/[city]/` | about 10–40 per state, each holding 10–20 places | `state-trailer-service-area-builder` |
 | Place pages | `/service-area/[state]/[city]/[place]/` | every incorporated municipality, plus counties, countryside, and unincorporated areas with real demand | `state-trailer-service-area-builder` |
-| Man camp service tabs (when the brand rents Super 9 #9) | `/equipment/remote-man-camps/` plus 3 separate pages | 1 hub + 3 | `state-trailer-equipment-pages-builder` |
+| Man camp service tabs (when the brand rents Super 9 #9) | `/equipment/remote-man-camps/` plus 3 separate pages | 1 hub + 3 | `state-trailer-basecamp-tabs-builder` (primary #9 only), hub by `state-trailer-equipment-pages-builder` |
 | Rental calculator | `/rental-calculator/` | 1, plus the floating estimate modal on every page | `state-trailer-calculator-builder` |
 | Pricing | `/pricing/` | 1 | `state-trailer-pricing-builder` |
 | Contact Us | `/contact/` | 1: contact form (only with a Form endpoint) plus the 24/7 emergency call | Sticky contact system, DESIGN.md section 4 |

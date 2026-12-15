@@ -53,6 +53,14 @@ When the brand rents Remote Man Camp / Remote Workforce Housing, build it as a c
 - **Price:** the package price in the directory ($200–$350 per person) is flagged unconfirmed (conflict C6). Publish no price until the billing period and inclusions are confirmed; show "Request a Quote". Location-based adjustments of 1%–5% only where supported by actual service costs and approved pricing.
 - **Builder notes stay private:** any note marked "not for public display" never appears on the site, in alt text, or in hidden text.
 
+## Unit galleries (every unit's specification details)
+- **Carousel in each unit's details block:** at least 4 to 5 pictures when the unit's folder has them. Read the order from `public/equipment/<slug>/gallery.json` (written by `scripts/build-equipment-assets.mjs`): `images` is already in display order. Never re-sort, never invent or borrow a picture from another unit.
+- **Featured picture first:** the `featured` image (the exterior shot with the interior inset callout) is always the first slide in the details block, before every other picture. If a unit has no featured image, use the first image in `images` and list the unit in the build report as "no featured picture".
+- **Layout drawing:** `layouts` entries (files starting `layout-`) go last in the same carousel. A unit with no layout gets none: no placeholder, no generic plan.
+- **Every picture opens a modal:** click or Enter opens a full-screen lightbox on that picture, with previous/next buttons, Left/Right arrow keys, Esc to close, a "N / total" counter, focus trap, focus returned to the thumbnail, swipe on touch. The same order as the carousel. Real `alt` text per picture (unit name and what it shows), never filler.
+- Units with fewer than 4 pictures show what exists and appear in the report ("needs more photos").
+- **Photos are local, not cloud:** images ship inside the site (`public/equipment/`), served from the site's own domain. Do not add an external image host or hotlink the team's Drive. Refresh them with the converter on the owner's PC (see README, "Updating equipment photos").
+
 ## SEO and keyword strategy
 - **One intent per page.** The hub targets the broad state equipment query (the primary rental family + trailers for rent + `[STATE_NAME]`). Each category page targets its own `[CATEGORY] rental [STATE_NAME]` query, chosen from that category's Scope Keywords.
 - **No cannibalization with the homepage.** The homepage owns `[PRIMARY_RENTAL_SERVICE] + [STATE_NAME]`. The primary-service category page must not compete for that exact head term; target unit, size, spec, and rate intent instead (for example, "mobile kitchen trailer sizes and rental rates in [STATE]", "40ft mobile kitchen trailer for rent [STATE]"), and link to the homepage with a natural anchor. Report any remaining overlap.
