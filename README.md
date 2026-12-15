@@ -37,7 +37,8 @@ temp123-prompt/
 │   ├── state-trailer-equipment-pages-builder/
 │   ├── state-trailer-service-area-builder/
 │   ├── state-trailer-calculator-builder/
-│   └── state-trailer-pricing-builder/
+│   ├── state-trailer-pricing-builder/
+│   └── state-trailer-basecamp-tabs-builder/   only used when the primary service is #9 man camp
 ├── .claude/commands/
 │   └── price-trailer.md      the /price-trailer command
 ├── public/equipment/         the team's equipment photos, one folder per unit (WebP)

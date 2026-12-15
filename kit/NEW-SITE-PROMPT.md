@@ -318,7 +318,7 @@ Only the menu, maps, forms, sticky contact, and carousel are client components. 
 | State pages | `/service-area/[state]/` | 51 on national sites (50 states + DC); 1 on state sites | `state-trailer-service-area-builder` |
 | Hub cities | `/service-area/[state]/[city]/` | about 10–40 per state, each holding 10–20 places | `state-trailer-service-area-builder` |
 | Place pages | `/service-area/[state]/[city]/[place]/` | every incorporated municipality, plus counties, countryside, and unincorporated areas with real demand | `state-trailer-service-area-builder` |
-| Man camp service tabs (when the brand rents Super 9 #9) | `/equipment/remote-man-camps/` plus 3 separate pages | 1 hub + 3 | `state-trailer-equipment-pages-builder` |
+| Man camp service tabs (when the brand rents Super 9 #9) | `/equipment/remote-man-camps/` plus 3 separate pages | 1 hub + 3 | `state-trailer-basecamp-tabs-builder` (primary #9 only), hub by `state-trailer-equipment-pages-builder` |
 | Rental calculator | `/rental-calculator/` | 1, plus the floating estimate modal on every page | `state-trailer-calculator-builder` |
 | Pricing | `/pricing/` | 1 | `state-trailer-pricing-builder` |
 | Contact Us | `/contact/` | 1: contact form (only with a Form endpoint) plus the 24/7 emergency call | Sticky contact system, DESIGN.md section 4 |

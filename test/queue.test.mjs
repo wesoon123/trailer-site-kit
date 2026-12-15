@@ -83,3 +83,15 @@ test('headlines start with the place, end with a region phrase and carry VIP or 
   assert.equal(seen.size, 400);
   assert.equal(tiers.size, 2);
 });
+
+test('basecamp tabs skill is shipped, wired and gated to primary #9', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const skill = await readFile(new URL('../kit/skills/state-trailer-basecamp-tabs-builder/SKILL.md', import.meta.url), 'utf8');
+  assert.match(skill, /primary service is \*\*#9/);
+  assert.match(skill, /turnkey-workforce-housing/);
+  assert.match(skill, /emergency-cad-site-planning/);
+  assert.match(skill, /solar-farm-camps/);
+  assert.match(skill, /never appears|never appear/i);
+  const gen = await readFile(new URL('../bin/new-site.mjs', import.meta.url), 'utf8');
+  assert.match(gen, /state-trailer-basecamp-tabs-builder/);
+});

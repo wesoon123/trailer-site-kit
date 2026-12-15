@@ -111,7 +111,7 @@ Usage:
   new-trailer-site sync <folder> [--design]
 
 create   Make <folder> (or add to an existing project) with:
-           .agents/skills/        the page-building skills (homepage, equipment, service area, calculator, pricing)
+           .agents/skills/        the page-building skills (homepage, equipment, service area, calculator, pricing, basecamp tabs)
            .claude/commands/      the /price-trailer command
            public/equipment/      the team's equipment photos (WebP)
            NEW-SITE-PROMPT.md     master prompt with the build phases
@@ -461,6 +461,7 @@ Build pages only with the skills in \`.agents/skills/\`:
 - Service Area pages (USA map, states, hub cities, places): \`state-trailer-service-area-builder\`
 - Rental calculator page and floating estimate modal: \`state-trailer-calculator-builder\`. Prices come only from the price list, never hardcoded.
 - Pricing page and price refresh (\`/price-trailer\`): \`state-trailer-pricing-builder\`. Only the published sheet tabs, never internal figures.
+- Man camp service tabs (only when the primary service is #9 Remote Man Camp / Basecamp): \`state-trailer-basecamp-tabs-builder\`. Three separate tabs, quote buttons, no unconfirmed prices.
 - Free directory listings and the \`/directories-trailer-kit\` command: \`state-trailer-directories-builder\`. It reads and plans; the team submits each listing.
 
 Navigation on every page: Home | Equipment | Pricing | Service Area | Use cases | About Us | Contact Us.
