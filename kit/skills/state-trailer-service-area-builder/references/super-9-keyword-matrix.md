@@ -17,6 +17,8 @@ These describe a specific unit, so use them only for units that really carry the
 
 Kermit's notes also list deluxe, VIP and luxury for the plain shower category (5). The directory has no such shower unit, so do not use them there until one is added and confirmed.
 
+**Owner decision, 2026-12-15:** VIP and Luxury may be shuffled into the H1 of combination and shower pages (for example "Utah VIP shower & restroom ADA combination trailer rentals across the western U.S."). The directory still lists a VIP unit only for sleepers, so the body text must name only units the directory lists.
+
 ## Families (Kermit)
 1. **Basecamp family:** Remote Basecamp / Man Camp / Workforce Housing, with Sleeper / Bunkhouse, Shower, Shower & Restroom Combination (including ADA and luxury combination), Restroom, and Laundry as sub-keywords. Mention all nine sub-categories in basecamp paragraphs as sub-keywords. Shared modifiers: services, rentals, temporary facilities, trailer rentals, trailers for rent, trailer leasing, modular, mobile, temporary, portable, emergency, onsite, short term or long term, industrial clean up, construction site, during construction, renovation.
 2. **Kitchen family:** Mobile Kitchen, Refrigeration, Dishwashing. Main use: temporary facilities during renovation and construction. Shared modifiers: trailer rentals, trailers for rent, trailer leasing, temporary facilities, commercial, modular, mobile, temporary, portable, emergency, construction site, onsite, during construction, renovation.

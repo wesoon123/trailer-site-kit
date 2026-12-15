@@ -1,6 +1,7 @@
 // Mechanical checks for one draft. Usage: check-page.mjs <draft.md> <research-log.md>
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { REGION_PHRASES } from './headline.mjs';
 
 const [draft, log] = process.argv.slice(2);
 if (!draft || !log) { console.error('Usage: check-page.mjs <draft.md> <research-log.md>'); process.exit(2); }
@@ -26,6 +27,27 @@ for (const line of facts.split('\n').filter((l) => l.startsWith('- ['))) {
   if (!/https?:\/\//.test(line)) problems.push(`fact without a source: ${line.slice(0, 60)}`);
 }
 
+// H1 and opening description (the team's rules: place first, region last, 30+ characters, 150-200-word description, all unique).
+const introOf = (t) => (t.replace(/^---\n[\s\S]*?\n---\n/, '').split(/^# .*$/m)[1] ?? '').trim().split(/\n\s*\n/)[0];
+const front = (t, k) => new RegExp(`^${k}: (.*)$`, 'm').exec(t)?.[1]?.trim() ?? '';
+const h1 = (/^# (.*)$/m.exec(text) ?? [])[1] ?? '';
+const place = front(text, 'place');
+const regionPhrases = Object.values(REGION_PHRASES).flat();
+if (h1.length < 30) problems.push(`H1 is ${h1.length} characters (minimum 30)`);
+if (!place || !h1.startsWith(place)) problems.push('H1 must start with the place name (front matter needs place:)');
+if (!regionPhrases.some((r) => h1.endsWith(r))) problems.push('H1 must end with a region phrase from headline.mjs');
+if ([4, 5].includes(Number(front(text, 'category'))) && !/\b(VIP|Luxury)\b/.test(h1)) problems.push('combination and shower H1s must carry VIP or Luxury');
+const intro = introOf(text);
+const introWords = words(intro);
+if (introWords.length < 150 || introWords.length > 200) problems.push(`opening description is ${introWords.length} words (150-200)`);
+
+// Phone, 24/7 and price lines (the description must carry them).
+const inputs = existsSync('site-inputs.md') ? readFileSync('site-inputs.md', 'utf8') : '';
+const phone = /^Phone:\s+(\+?[\d() -]{10,})\s*$/m.exec(inputs)?.[1]?.trim();
+if (phone && !intro.includes(phone)) problems.push(`opening description must show the phone number ${phone}`);
+if (/^Phone answered 24\/7:\s+yes/mi.test(inputs) && !/24\/7/.test(intro)) problems.push('opening description must say 24/7 call or emergency (phone is answered 24/7)');
+if (!/\$\d|Request a quote/.test(text.split('## Trailer specifications')[0])) problems.push('page must show a price range (start and end) or "Request a quote"');
+
 // Overlap with every other draft, as a share of this page's 5-word phrases.
 const root = resolve('content', 'drafts', 'service-area');
 const others = existsSync(root)
@@ -38,6 +60,12 @@ for (const other of others) {
   const share = [...own].filter((g) => theirs.has(g)).length / (own.size || 1);
   worst = Math.max(worst, share);
   if (share > 0.3) problems.push(`${Math.round(share * 100)}% overlap with ${other}`);
+  const otherText = readFileSync(other, 'utf8');
+  if (h1 && h1 === (/^# (.*)$/m.exec(otherText) ?? [])[1]) problems.push(`same H1 as ${other}`);
+  const otherIntro = introOf(otherText);
+  const a = grams(introWords), b = grams(words(otherIntro));
+  const introShare = [...a].filter((g) => b.has(g)).length / (a.size || 1);
+  if (introShare > 0.2) problems.push(`${Math.round(introShare * 100)}% of the opening description repeats ${other}`);
 }
 
 console.log(`body words: ${mine.length}; highest overlap: ${Math.round(worst * 100)}% of ${others.length} other draft(s)`);

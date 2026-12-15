@@ -65,3 +65,21 @@ test('trailer focus is read from the domain, with the same family as the seconda
   assert.deepEqual(pick('advtrailerrentals.com'), ['1', '3']);
   assert.deepEqual(pick('restroomtrailers.com', { primary: 7 }), ['7', '9']);
 });
+
+test('headlines start with the place, end with a region phrase and carry VIP or Luxury for combination and shower', async () => {
+  const { headline, REGION_PHRASES } = await import(join(KIT_ROOT, 'kit/skills/state-trailer-service-area-builder/scripts/headline.mjs'));
+  const ends = Object.values(REGION_PHRASES).flat();
+  const seen = new Set();
+  const tiers = new Set();
+  for (let i = 0; i < 200; i += 1) {
+    for (const category of [4, 5]) {
+      const h = headline(`Place${i}`, category, 'Mountain', `place-${i}`);
+      assert.ok(h.startsWith(`Place${i} `) && ends.some((e) => h.endsWith(e)) && h.length >= 30, h);
+      assert.match(h, /\b(VIP|Luxury)\b/);
+      tiers.add(h.match(/VIP|Luxury/)[0]);
+      seen.add(h);
+    }
+  }
+  assert.equal(seen.size, 400);
+  assert.equal(tiers.size, 2);
+});
