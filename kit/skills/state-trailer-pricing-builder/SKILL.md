@@ -29,8 +29,8 @@ Follow `NEW-SITE-PROMPT.md` Part D and `DESIGN.md` section 7c for the page. Reus
 4. **Rebuild `pricing.json`.** Keep every existing field. Fill `snapshot: { "date": "...", "source": "sheet" | "snapshot" }`, each category's `rates: [{ "period": "1-6 Days", "text": "5995 to 7995" }]` (period = the sheet column header), and `addOns: [{ "group": "...", "item": "...", "text": "..." }]`. A category with no sheet row gets `rates: []`.
 5. **Report** what changed: prices added, removed or edited since the last snapshot, rows skipped and why, and whether the page needs a rebuild.
 
-## Unit question (ask before wording a rate)
-The Pricelist columns are rental lengths (1-6 Days, 8 Days-14 days, 15days-1 month, More than 3 Months) and the figures carry no unit. Ask the user what a figure means (per rental, per week, per month) and write it into `site-inputs.md` Extra rates before any page words it. Until then show the column header and figure only, with the line "Rates depend on rental length and site. Request a quote to confirm."
+## Unit of the figures (confirmed by the owner, 2026-12-15)
+Each Pricelist figure is the price **per rental period** for the length in its column header (1-6 Days, 8 Days-14 days, 15days-1 month). The "More than 3 Months" column is **per month**. Word the table caption exactly that way. Never convert a figure to per day or per week, and never divide or multiply one. The Turnkey tab's per-day and per-week figures stay in their own table, labelled as written there. If the sheet's headers change, stop and ask again.
 
 ## Rules
 1. **One source of truth.** Components read `src/data/pricing.json` only. Never hardcode a price.
