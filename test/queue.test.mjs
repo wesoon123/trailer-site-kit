@@ -95,3 +95,35 @@ test('basecamp tabs skill is shipped, wired and gated to primary #9', async () =
   const gen = await readFile(new URL('../bin/new-site.mjs', import.meta.url), 'utf8');
   assert.match(gen, /state-trailer-basecamp-tabs-builder/);
 });
+
+test('checker enforces Google Business Profile rules by state and place', () => {
+  const checker = join(KIT_ROOT, 'kit/skills/state-trailer-service-area-builder/scripts/check-page.mjs');
+  const cwd = mkdtempSync(join(tmpdir(), 'gbp-'));
+  const { mkdirSync } = require_fs();
+  mkdirSync(join(cwd, 'content/drafts/service-area/north-dakota/devils-lake'), { recursive: true });
+  mkdirSync(join(cwd, 'src/data'), { recursive: true });
+  const draftPath = join(cwd, 'content/drafts/service-area/north-dakota/devils-lake/minnewaukan.md');
+  const logPath = join(cwd, 'log.md');
+  writeFileSync(logPath, 'VERDICT: BUILD\n');
+  const run = () => { try { return execFileSync('node', [checker, draftPath, logPath], { cwd, encoding: 'utf8' }); } catch (e) { return e.stdout; } };
+  const draft = (extra, body = '') => `---\nplace: Minnewaukan\ncategory: 1\nstatus: draft\n${extra}---\n\n# Minnewaukan x\n\nIntro.\n${body}\n`;
+  const maps = 'https://www.google.com/maps/place/Example';
+  writeFileSync(join(cwd, 'src/data/gbp.json'), JSON.stringify({ profiles: [{ state: 'North Dakota', place: 'Minnewaukan', mapsUrl: maps, verifiedByOwner: true }] }));
+  writeFileSync(draftPath, draft(''));
+  assert.match(run(), /verified Google Business Profile exists/);
+  writeFileSync(draftPath, draft(`gbp: ${maps}\n`));
+  assert.doesNotMatch(run(), /Google Business Profile|gbp:/);
+  writeFileSync(join(cwd, 'src/data/gbp.json'), JSON.stringify({ profiles: [] }));
+  assert.match(run(), /no owner-verified profile/);
+  writeFileSync(draftPath, draft('', '\n## Find us on Google\nx'));
+  assert.match(run(), /without a verified profile/);
+  writeFileSync(draftPath, draft('', 'Rated 4.9 stars with 120 reviews.'));
+  assert.match(run(), /no star ratings/);
+});
+function require_fs() { return { mkdirSync: (...a) => mkdirSyncImpl(...a) }; }
+import { mkdirSync as mkdirSyncImpl } from 'node:fs';
+
+test('new sites get an empty gbp.json', () => {
+  const site = createSite();
+  assert.deepEqual(JSON.parse(site.read('src/data/gbp.json')).profiles, []);
+});

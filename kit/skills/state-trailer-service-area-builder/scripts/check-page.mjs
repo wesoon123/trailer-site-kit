@@ -48,6 +48,22 @@ if (phone && !intro.includes(phone)) problems.push(`opening description must sho
 if (/^Phone answered 24\/7:\s+yes/mi.test(inputs) && !/24\/7/.test(intro)) problems.push('opening description must say 24/7 call or emergency (phone is answered 24/7)');
 if (!/\$\d|Request a quote/.test(text.split('## Trailer specifications')[0])) problems.push('page must show a price range (start and end) or "Request a quote"');
 
+// Google Business Profile: only owner-listed profiles, matched by state and place from src/data/gbp.json.
+const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const parts = resolve(draft).split(/[\\/]/);
+const placeSlug = (parts.at(-1) ?? '').replace(/\.md$/, '');
+const stateSlug = parts.at(-3) ?? '';
+const gbpFile = resolve('src', 'data', 'gbp.json');
+const profiles = existsSync(gbpFile) ? (JSON.parse(readFileSync(gbpFile, 'utf8')).profiles ?? []) : [];
+const match = profiles.find((g) => slug(g.state ?? '') === stateSlug && slug(g.place ?? '') === placeSlug && g.verifiedByOwner === true);
+const gbpUrl = front(text, 'gbp');
+const mapsHost = /^https:\/\/(www\.google\.com\/maps|maps\.app\.goo\.gl|g\.page|g\.co\/kgs|maps\.google\.com)/;
+if (match && gbpUrl !== match.mapsUrl) problems.push('a verified Google Business Profile exists for this place in src/data/gbp.json: add gbp: <mapsUrl> to the front matter and the "Find us on Google" section');
+if (!match && gbpUrl) problems.push('gbp: is set but src/data/gbp.json has no owner-verified profile for this place');
+if (gbpUrl && !mapsHost.test(gbpUrl)) problems.push('gbp: must be a Google Maps or Google Business Profile link');
+if (!gbpUrl && /Find us on Google/i.test(text)) problems.push('"Find us on Google" section without a verified profile');
+if (/\b\d(\.\d)?\s*(stars?|★)|\b\d[\d,]*\+?\s+(google\s+)?reviews?\b/i.test(text)) problems.push('no star ratings or review counts (they cannot be verified here)');
+
 // Overlap with every other draft, as a share of this page's 5-word phrases.
 const root = resolve('content', 'drafts', 'service-area');
 const others = existsSync(root)

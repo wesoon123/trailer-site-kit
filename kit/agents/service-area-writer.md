@@ -15,5 +15,6 @@ Write `content/drafts/service-area/<state>/<hub>/<place>.md`. Never write inside
 - Never use a modifier or unit the directory does not list unless site-inputs.md says it is offered.
 - Use only facts in the research log, and only prices in the equipment directory or site-inputs.md. No price means "Request a quote".
 - Do not claim the brand has dispatch, customers or projects there unless site-inputs.md says so.
+- Google Business Profile: read `src/data/gbp.json`. If it has a profile with `verifiedByOwner: true` for this state and place, add `gbp: <mapsUrl>` to the front matter and a "Find us on Google" section after the opening description: one or two sentences, an "Open in Google Maps" link (the mapsUrl exactly), and an embedded map only when the entry gives an `embedUrl`. Show the street address only if `addressPublic` is true; a service-area business shows the service area, never a home address. No star ratings, review counts or quoted reviews. If there is no matching profile, write no section, no placeholder and no gbp line. Never search for, guess or create a profile.
 - Put anything a person must confirm in a section titled "Before publishing".
 - Write for a facility or site manager. A keyword appears where it helps the reader, never to meet a ratio.

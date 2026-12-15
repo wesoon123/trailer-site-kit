@@ -467,6 +467,7 @@ Build pages only with the skills in \`.agents/skills/\`:
 - Pricing page and price refresh (\`/price-trailer\`): \`state-trailer-pricing-builder\`. Only the published sheet tabs, never internal figures.
 - Man camp service tabs (only when the primary service is #9 Remote Man Camp / Basecamp): \`state-trailer-basecamp-tabs-builder\`. Three separate tabs, quote buttons, no unconfirmed prices.
 - Floating contact form and \`/api/inquiry\`: \`state-trailer-contact-form-builder\`. Webhook URL and token only in env vars \`GLIDE_WEBHOOK_URL\` and \`GLIDE_WEBHOOK_TOKEN\`, also set in Vercel when deploying. Never in the repo.
+- Google Business Profiles: \`src/data/gbp.json\` lists the owner's real profiles; a Service Area page shows a profile only when one is listed for that place.
 - Free directory listings and the \`/directories-trailer-kit\` command: \`state-trailer-directories-builder\`. It reads and plans; the team submits each listing.
 
 Navigation on every page: Home | Equipment | Pricing | Service Area | Use cases | About Us | Contact Us.
@@ -627,6 +628,9 @@ async function create(target, flags) {
   }
   if (await writeIfMissing(join(dir, 'src/data/pricing.json'), `${JSON.stringify(pricingSkeleton(answers), null, 2)}\n`, force)) {
     written.push('src/data/pricing.json (calculator prices, filled in Phase 2b)');
+  }
+  if (await writeIfMissing(join(dir, 'src/data/gbp.json'), `${JSON.stringify({ _note: 'Owner-listed Google Business Profiles, one per service area place. The agent adds a profile to a page only when verifiedByOwner is true. Fields: state, place, name, mapsUrl, embedUrl (optional), addressPublic, verifiedByOwner.', profiles: [] }, null, 2)}\n`, force)) {
+    written.push('src/data/gbp.json (Google Business Profiles per place, empty until you list them)');
   }
   if (await writeIfMissing(join(dir, 'src/data/research/README.md'), '# Research logs\n\nOne file per location page: `[state]/[city]/[place].md`, one line per fact: fact, category, source URL, publication date, access date. "None found" is a valid entry; invented facts are not.\n', force)) {
     written.push('src/data/research/README.md');
