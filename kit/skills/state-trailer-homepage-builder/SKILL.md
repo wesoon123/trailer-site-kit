@@ -114,6 +114,8 @@ Accurate lightweight SVG outline of `[STATE_NAME]`, **not a USA map**. Place cor
 ### 09. Rental pricing and availability
 Show verified rates or ranges, location applicability, rental period, minimum terms, delivery, collection, setup, and exclusions. If prices are unavailable, clearly say **Request a quote**. Never invent numbers.
 
+For new sites, apply `NEW-SITE-PROMPT.md` Part E rule 17. Show a distinct advertised starting offer only after the exact amount and terms are confirmed by Sales, the unit can serve the target area, and the team has reserved the amount. Name the eligible unit and rental period beside the offer. If lower-priced equipment is listed, do not make a blanket site-wide "starting at" claim. Keep the offer separate from published list rates; if approvals are missing, use **Request a quote** and flag the missing decision.
+
 ### 10. Industries and use cases
 Short, relevant summaries for actual applications such as restaurant renovation, hospitals, schools, construction, emergency foodservice, and remote workforce projects, when equipment supports them. Do not create interior pages.
 
